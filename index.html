@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CalPal - AI Powered Calorie Tracker</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="flame" class="logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>CalPal</h1>
+          <span>AI Nutrition Coach</span>
+        </div>
+      </div>
+      
+      <nav class="nav-links">
+        <button class="nav-btn active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-tab="ailog">
+          <i data-lucide="brain-circuit"></i>
+          <span>AI Food Log</span>
+        </button>
+        <button class="nav-btn" data-tab="recipes">
+          <i data-lucide="book-open"></i>
+          <span>Recipes</span>
+        </button>
+        <button class="nav-btn" data-tab="coach">
+          <i data-lucide="message-square"></i>
+          <span>AI Coach</span>
+        </button>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button class="nav-btn" id="open-settings-btn">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <h2 id="greeting">Hello!</h2>
+          <p id="header-date">Today</p>
+        </div>
+        <div class="header-right">
+          <div class="streak-badge" title="Active Daily Streak">
+            <i data-lucide="zap" class="streak-icon"></i>
+            <span id="streak-count">1 Day Streak</span>
+          </div>
+          <button class="date-arrow-btn" id="prev-day-btn" title="Previous Day">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <div class="current-date-display" id="date-display">Today</div>
+          <button class="date-arrow-btn" id="next-day-btn" title="Next Day">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tab Content Area -->
+      <div class="content-body">
+        
+        <!-- DASHBOARD TAB -->
+        <section id="tab-dashboard" class="tab-pane active">
+          <div class="dashboard-grid">
+            
+            <!-- Calorie Card -->
+            <div class="glass-card calorie-card">
+              <div class="card-header">
+                <h3>Energy Balance</h3>
+                <span class="badge badge-kcal">kcal</span>
+              </div>
+              <div class="calorie-progress-container">
+                <div class="calorie-ring-wrapper">
+                  <svg class="calorie-ring" viewBox="0 0 200 200">
+                    <defs>
+                      <linearGradient id="cal-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="var(--primary-glow)"/>
+                        <stop offset="100%" stop-color="var(--primary)"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="ring-bg" cx="100" cy="100" r="85"></circle>
+                    <circle class="ring-fg" id="calorie-progress-ring" cx="100" cy="100" r="85" stroke-dasharray="534" stroke-dashoffset="534"></circle>
+                  </svg>
+                  <div class="ring-center">
+                    <span class="calories-left-num" id="calories-left">2,000</span>
+                    <span class="calories-left-label">kcal left</span>
+                  </div>
+                </div>
+                
+                <div class="calorie-details-list">
+                  <div class="cal-detail-item">
+                    <div class="detail-label">
+                      <i data-lucide="target" class="text-secondary"></i>
+                      <span>Goal Target</span>
+                    </div>
+                    <span class="detail-value" id="calorie-target">2,000</span>
+                  </div>
+                  <div class="cal-detail-item">
+                    <div class="detail-label">
+                      <i data-lucide="plus-circle" class="text-primary"></i>
+                      <span>Food Eaten</span>
+                    </div>
+                    <span class="detail-value text-primary" id="calorie-eaten">0</span>
+                  </div>
+                  <div class="cal-detail-item">
+                    <div class="detail-label">
+                      <i data-lucide="sparkles" class="text-accent"></i>
+                      <span>Net Balance</span>
+                    </div>
+                    <span class="detail-value" id="calorie-net">0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Macros Breakdown Card -->
+            <div class="glass-card macros-card">
+              <div class="card-header">
+                <h3>Macronutrients</h3>
+                <span class="badge badge-macros">Grams</span>
+              </div>
+              <div class="macros-rings-grid">
+                
+                <!-- Protein -->
+                <div class="macro-progress-box">
+                  <div class="macro-ring-small">
+                    <svg viewBox="0 0 100 100">
+                      <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
+                      <circle class="ring-fg protein-stroke" id="protein-ring" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="macro-ring-text">
+                      <span id="protein-pct">0%</span>
+                    </div>
+                  </div>
+                  <div class="macro-label">Protein</div>
+                  <div class="macro-grams"><span id="protein-eaten">0</span>g / <span id="protein-target">150</span>g</div>
+                </div>
+
+                <!-- Carbs -->
+                <div class="macro-progress-box">
+                  <div class="macro-ring-small">
+                    <svg viewBox="0 0 100 100">
+                      <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
+                      <circle class="ring-fg carbs-stroke" id="carbs-ring" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="macro-ring-text">
+                      <span id="carbs-pct">0%</span>
+                    </div>
+                  </div>
+                  <div class="macro-label">Carbs</div>
+                  <div class="macro-grams"><span id="carbs-eaten">0</span>g / <span id="carbs-target">200</span>g</div>
+                </div>
+
+                <!-- Fats -->
+                <div class="macro-progress-box">
+                  <div class="macro-ring-small">
+                    <svg viewBox="0 0 100 100">
+                      <circle class="ring-bg" cx="50" cy="50" r="40"></circle>
+                      <circle class="ring-fg fat-stroke" id="fat-ring" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="macro-ring-text">
+                      <span id="fat-pct">0%</span>
+                    </div>
+                  </div>
+                  <div class="macro-label">Fat</div>
+                  <div class="macro-grams"><span id="fat-eaten">0</span>g / <span id="fat-target">65</span>g</div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Trends Card -->
+            <div class="glass-card trends-card">
+              <div class="card-header">
+                <h3>7-Day Intake Trend</h3>
+                <div class="trend-tabs">
+                  <button class="trend-tab-btn active" data-trend="calories">Calories</button>
+                  <button class="trend-tab-btn" data-trend="macros">Macros</button>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <!-- Inline SVG Chart will be rendered by JS -->
+                <svg id="weekly-trends-chart" class="trends-svg" viewBox="0 0 500 200"></svg>
+              </div>
+            </div>
+
+            <!-- Trackers Card (Water + Caffeine) -->
+            <div class="glass-card mini-trackers-card">
+              <!-- Water Tracker -->
+              <div class="mini-tracker-box">
+                <div class="tracker-header">
+                  <div class="tracker-title">
+                    <i data-lucide="droplet" class="text-water"></i>
+                    <span>Water Intake</span>
+                  </div>
+                  <span class="tracker-stat" id="water-stat">0 / 8 cups</span>
+                </div>
+                <div class="water-cups-row" id="water-cups-container">
+                  <!-- Cups will be generated dynamically -->
+                </div>
+                <div class="water-controls">
+                  <button class="btn btn-sm btn-outline-water" id="add-water-btn">
+                    <i data-lucide="plus"></i> Add Cup (250ml)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Divider -->
+              <div class="tracker-divider"></div>
+
+              <!-- Caffeine Tracker -->
+              <div class="mini-tracker-box">
+                <div class="tracker-header">
+                  <div class="tracker-title">
+                    <i data-lucide="coffee" class="text-caffeine"></i>
+                    <span>Caffeine Meter</span>
+                  </div>
+                  <span class="tracker-stat" id="caffeine-stat">0 / 400 mg</span>
+                </div>
+                <div class="caffeine-bar-container">
+                  <div class="caffeine-progress-bar" id="caffeine-bar" style="width: 0%;"></div>
+                </div>
+                <div class="caffeine-controls">
+                  <button class="btn btn-sm btn-outline-caffeine" id="log-coffee-btn" data-mg="80">
+                    <i data-lucide="coffee"></i> Espresso (80mg)
+                  </button>
+                  <button class="btn btn-sm btn-outline-caffeine" id="log-coffee-large-btn" data-mg="150">
+                    <i data-lucide="cup-soda"></i> Large Brew (150mg)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Log Timeline Summary -->
+            <div class="glass-card timeline-card full-width">
+              <div class="card-header">
+                <h3>Meal Logs</h3>
+                <button class="btn btn-sm btn-outline" id="go-to-log-tab-btn">
+                  <i data-lucide="plus"></i> Log Food
+                </button>
+              </div>
+              <div class="timeline-empty" id="dashboard-timeline-empty">
+                <i data-lucide="utensils" class="empty-icon"></i>
+                <p>No meals logged for this day yet.</p>
+              </div>
+              <div class="meal-group-list" id="dashboard-meals-container">
+                <!-- Grouped meals Breakfast, Lunch, Dinner, Snacks -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- AI FOOD LOG TAB -->
+        <section id="tab-ailog" class="tab-pane">
+          <div class="ailog-layout">
+            
+            <div class="glass-card logger-input-card">
+              <div class="card-header">
+                <h3>Freestyle AI Logger</h3>
+                <span class="helper-text">Type exactly what you ate</span>
+              </div>
+              <div class="logger-form">
+                <textarea id="freestyle-textarea" placeholder="E.g., I had 2 Aloo Parathas with 2 tablespoons of curd and a cup of ginger tea (chai) for breakfast..."></textarea>
+                
+                <div class="suggestions-container">
+                  <span class="suggestion-tag">"2 Butter Roti with a bowl of Dal Tadka & Mix Veg"</span>
+                  <span class="suggestion-tag">"1 plate Chicken Biryani with Cucumber Raita"</span>
+                  <span class="suggestion-tag">"2 Masala Dosa with Coconut Chutney and Sambar"</span>
+                </div>
+
+                <div class="logger-actions">
+                  <select id="meal-type-select" class="form-select">
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Snack">Snack</option>
+                  </select>
+                  <button class="btn btn-primary" id="analyze-food-btn">
+                    <i data-lucide="sparkles"></i> Analyze Food
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Analyze Loading States -->
+              <div class="ai-loading-container hidden" id="ai-loading">
+                <div class="spinner"></div>
+                <div class="loading-steps">
+                  <div class="loading-step active" id="step-1">
+                    <i data-lucide="search" class="step-icon"></i>
+                    <span>Parsing food ingredients...</span>
+                  </div>
+                  <div class="loading-step" id="step-2">
+                    <i data-lucide="calculator" class="step-icon"></i>
+                    <span>Estimating weight & portion sizes...</span>
+                  </div>
+                  <div class="loading-step" id="step-3">
+                    <i data-lucide="sparkles" class="step-icon"></i>
+                    <span>Formulating macro profile...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Review Items Panel -->
+            <div class="glass-card review-card hidden" id="review-panel">
+              <div class="card-header">
+                <h3>AI Analysis Result</h3>
+                <span class="helper-text">Confirm and adjust values below</span>
+              </div>
+              
+              <div class="review-items-list" id="review-items-container">
+                <!-- Generated dynamically -->
+              </div>
+
+              <div class="review-summary-row">
+                <div class="summary-metric">
+                  <span class="label">Calories</span>
+                  <span class="val text-primary" id="review-total-cals">0 kcal</span>
+                </div>
+                <div class="summary-metric">
+                  <span class="label">Protein</span>
+                  <span class="val text-protein" id="review-total-protein">0g</span>
+                </div>
+                <div class="summary-metric">
+                  <span class="label">Carbs</span>
+                  <span class="val text-carbs" id="review-total-carbs">0g</span>
+                </div>
+                <div class="summary-metric">
+                  <span class="label">Fat</span>
+                  <span class="val text-fat" id="review-total-fat">0g</span>
+                </div>
+              </div>
+
+              <div class="review-actions">
+                <button class="btn btn-outline" id="cancel-review-btn">Discard</button>
+                <button class="btn btn-primary" id="save-review-btn">Add to Logs</button>
+              </div>
+            </div>
+
+            <!-- Detailed Food Timeline in AI Log Tab -->
+            <div class="glass-card timeline-card full-width">
+              <div class="card-header">
+                <h3>Daily Intake Timeline</h3>
+              </div>
+              <div class="timeline-empty" id="log-timeline-empty">
+                <i data-lucide="utensils" class="empty-icon"></i>
+                <p>No meals logged for this day yet.</p>
+              </div>
+              <div class="meal-group-list" id="log-meals-container">
+                <!-- Dynamic logs -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- RECIPES TAB -->
+        <section id="tab-recipes" class="tab-pane">
+          <div class="recipes-layout">
+            
+            <div class="glass-card recipe-input-card">
+              <div class="card-header">
+                <h3>AI Recipe Analyzer</h3>
+                <span class="helper-text">Paste ingredients and prep steps to extract per-serving macros</span>
+              </div>
+              <div class="logger-form">
+                <input type="text" id="recipe-name-input" placeholder="Recipe Name (e.g., Healthy Chicken Curry)">
+                <textarea id="recipe-textarea" placeholder="Paste ingredients list and instructions here...&#10;E.g.,&#10;- 500g skinless chicken breast, diced&#10;- 1 tbsp olive oil&#10;- 1 medium onion, chopped&#10;- 200ml coconut milk..."></textarea>
+                
+                <div class="recipe-input-footer">
+                  <div class="servings-selector">
+                    <label for="recipe-servings">Servings:</label>
+                    <input type="number" id="recipe-servings" value="4" min="1" max="50">
+                  </div>
+                  <button class="btn btn-primary" id="analyze-recipe-btn">
+                    <i data-lucide="sparkles"></i> Analyze Recipe
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Recipe Loading States -->
+              <div class="ai-loading-container hidden" id="recipe-loading">
+                <div class="spinner"></div>
+                <div class="loading-steps">
+                  <div class="loading-step active" id="r-step-1">
+                    <i data-lucide="clipboard" class="step-icon"></i>
+                    <span>Analyzing recipe structure...</span>
+                  </div>
+                  <div class="loading-step" id="r-step-2">
+                    <i data-lucide="flame" class="step-icon"></i>
+                    <span>Calculating total recipe yield...</span>
+                  </div>
+                  <div class="loading-step" id="r-step-3">
+                    <i data-lucide="sparkles" class="step-icon"></i>
+                    <span>Dividing by serving portions...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recipe Result Card -->
+            <div class="glass-card review-card hidden" id="recipe-result-panel">
+              <div class="card-header">
+                <h3 id="recipe-result-title">Recipe Analysis</h3>
+                <span class="badge badge-kcal" id="recipe-result-servings">4 Servings</span>
+              </div>
+              
+              <div class="recipe-result-ingredients-box">
+                <h4>Parsed Ingredients (Total)</h4>
+                <ul class="recipe-ingredients-list" id="recipe-ingredients-container">
+                  <!-- Ingredients list -->
+                </ul>
+              </div>
+
+              <div class="recipe-result-macros">
+                <h4>Nutrition Per Serving</h4>
+                <div class="recipe-macros-row">
+                  <div class="macro-pill">
+                    <span class="label">Calories</span>
+                    <span class="val" id="recipe-per-cal">0 kcal</span>
+                  </div>
+                  <div class="macro-pill protein-pill">
+                    <span class="label">Protein</span>
+                    <span class="val" id="recipe-per-protein">0g</span>
+                  </div>
+                  <div class="macro-pill carbs-pill">
+                    <span class="label">Carbs</span>
+                    <span class="val" id="recipe-per-carbs">0g</span>
+                  </div>
+                  <div class="macro-pill fat-pill">
+                    <span class="label">Fat</span>
+                    <span class="val" id="recipe-per-fat">0g</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="review-actions">
+                <button class="btn btn-outline" id="discard-recipe-btn">Discard</button>
+                <div class="recipe-actions-group">
+                  <button class="btn btn-outline" id="log-recipe-serving-btn">Log 1 Serving</button>
+                  <button class="btn btn-primary" id="save-recipe-book-btn">Save to Recipe Book</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saved Recipe Book -->
+            <div class="glass-card recipe-book-card full-width">
+              <div class="card-header">
+                <h3>My Custom Recipes</h3>
+                <span class="helper-text" id="recipe-book-count">0 Recipes Saved</span>
+              </div>
+              <div class="recipe-book-empty" id="recipe-book-empty">
+                <i data-lucide="book-open" class="empty-icon"></i>
+                <p>You haven't saved any custom recipes yet.</p>
+              </div>
+              <div class="recipe-grid" id="recipe-book-grid">
+                <!-- Saved recipe cards -->
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- AI COACH TAB -->
+        <section id="tab-coach" class="tab-pane">
+          <div class="coach-layout">
+            
+            <div class="glass-card coach-chat-card">
+              <div class="chat-header">
+                <div class="coach-avatar">
+                  <i data-lucide="sparkles" class="avatar-sparkle"></i>
+                </div>
+                <div class="coach-title-info">
+                  <h3>CalPal AI Coach</h3>
+                  <span class="status-online"><span class="dot"></span> Online</span>
+                </div>
+                <button class="btn btn-sm btn-outline-danger" id="clear-chat-btn" title="Clear chat history">
+                  <i data-lucide="trash-2"></i> Clear Chat
+                </button>
+              </div>
+              
+              <div class="chat-messages" id="chat-messages-container">
+                <!-- Welcome Message -->
+                <div class="message incoming animate-fade-in">
+                  <div class="msg-bubble">
+                    <p>Hello! I'm your CalPal AI Nutrition Coach. How can I help you reach your goals today? I can plan high-protein dinners, explain keto macros, or suggest healthy snack alternatives.</p>
+                  </div>
+                  <div class="msg-time">Just now</div>
+                </div>
+              </div>
+              
+              <div class="chat-suggestions" id="chat-suggestions-container">
+                <button class="chat-suggest-btn">"Suggest a high-protein Indian veg lunch"</button>
+                <button class="chat-suggest-btn">"Is Roti or Rice better for fat loss?"</button>
+                <button class="chat-suggest-btn">"Suggest low-calorie Indian snacks under 150 kcal"</button>
+              </div>
+
+              <div class="chat-input-row">
+                <input type="text" id="chat-input" placeholder="Ask anything about nutrition, recipes, or health...">
+                <button class="btn btn-primary" id="chat-send-btn">
+                  <i data-lucide="send"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay hidden" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>CalPal Settings</h2>
+        <button class="modal-close-btn" id="close-settings-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        
+        <!-- API Configuration -->
+        <div class="settings-section">
+          <h3><i data-lucide="key" class="section-icon"></i> Gemini API Key</h3>
+          <p class="settings-desc">To activate real-time AI parsing and coaching, paste your Google AI Studio API key. The key is stored securely in your browser's local storage and is never sent to any external server (except directly to Google's API).</p>
+          <div class="api-key-input-row">
+            <input type="password" id="api-key-input" placeholder="AIzaSy...">
+            <button class="btn btn-outline" id="toggle-key-visibility-btn" title="Toggle Visibility">
+              <i data-lucide="eye" id="key-visibility-icon"></i>
+            </button>
+          </div>
+          <div class="status-indicator-row">
+            <span class="status-badge" id="api-status">
+              <span class="dot"></span> Demo Mode
+            </span>
+          </div>
+        </div>
+
+        <!-- User Profile -->
+        <div class="settings-section">
+          <h3><i data-lucide="user" class="section-icon"></i> Physical Profile</h3>
+          <div class="settings-grid">
+            <div class="input-group">
+              <label for="profile-name">Name</label>
+              <input type="text" id="profile-name" value="User">
+            </div>
+            <div class="input-group">
+              <label for="profile-weight">Weight (kg)</label>
+              <input type="number" id="profile-weight" value="75" min="30" max="250">
+            </div>
+            <div class="input-group">
+              <label for="profile-height">Height (cm)</label>
+              <input type="number" id="profile-height" value="175" min="100" max="250">
+            </div>
+            <div class="input-group">
+              <label for="profile-age">Age</label>
+              <input type="number" id="profile-age" value="28" min="10" max="100">
+            </div>
+            <div class="input-group full-width">
+              <label for="profile-activity">Activity Level</label>
+              <select id="profile-activity" class="form-select">
+                <option value="1.2">Sedentary (Little to no exercise)</option>
+                <option value="1.375" selected>Lightly Active (1-3 days/week exercise)</option>
+                <option value="1.55">Moderately Active (3-5 days/week intense exercise)</option>
+                <option value="1.725">Very Active (6-7 days/week hard exercise)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Targets & Diet Profiles -->
+        <div class="settings-section">
+          <h3><i data-lucide="sliders" class="section-icon"></i> Nutritional Strategy</h3>
+          <div class="input-group full-width mb-3">
+            <label for="diet-preset-select">Dietary Preset Profile</label>
+            <select id="diet-preset-select" class="form-select">
+              <option value="balanced" selected>Balanced (50% Carbs, 30% Protein, 20% Fat)</option>
+              <option value="high-protein">High Protein (40% Protein, 35% Carbs, 25% Fat)</option>
+              <option value="keto">Keto / Low-Carb (70% Fat, 25% Protein, 5% Carbs)</option>
+              <option value="vegan">Vegan / Plant-Based (55% Carbs, 25% Protein, 20% Fat)</option>
+              <option value="custom">Custom Configuration</option>
+            </select>
+          </div>
+          
+          <div class="settings-grid">
+            <div class="input-group">
+              <label for="goal-calories">Daily Calories Target (kcal)</label>
+              <input type="number" id="goal-calories" value="2000" min="500" max="10000">
+            </div>
+            <div class="input-group">
+              <label for="goal-protein">Protein Goal (g)</label>
+              <input type="number" id="goal-protein" value="150" min="0">
+            </div>
+            <div class="input-group">
+              <label for="goal-carbs">Carbohydrates Goal (g)</label>
+              <input type="number" id="goal-carbs" value="200" min="0">
+            </div>
+            <div class="input-group">
+              <label for="goal-fat">Fat Goal (g)</label>
+              <input type="number" id="goal-fat" value="65" min="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Database Tools -->
+        <div class="settings-section border-none pb-0">
+          <h3><i data-lucide="database" class="section-icon"></i> Data Management</h3>
+          <p class="settings-desc">All tracking data is stored strictly in local storage. You can backup your history or import a previous backup file.</p>
+          <div class="db-actions-row">
+            <button class="btn btn-outline" id="export-db-btn">
+              <i data-lucide="download"></i> Export JSON Backup
+            </button>
+            <button class="btn btn-outline" id="import-db-trigger-btn">
+              <i data-lucide="upload"></i> Import Backup
+            </button>
+            <input type="file" id="import-db-file" accept=".json" class="hidden">
+            <button class="btn btn-outline-danger" id="clear-db-btn">
+              <i data-lucide="trash-2"></i> Clear Database
+            </button>
+          </div>
+        </div>
+
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="save-settings-btn">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Module -->
+  <script src="app.js"></script>
+</body>
+</html>
